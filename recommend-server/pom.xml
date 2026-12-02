@@ -30,6 +30,11 @@
         <jjwt.version>0.12.7</jjwt.version>
         <springdoc.version>3.2.1</springdoc.version>
 
+        <!-- 覆盖 Spring Boot 4.2.0 内置的 Tomcat 11.0.27：
+             11.0.0-M1~11.0.27 命中 8 个已公开 CVE（含 CVE-2026-116561 / 118028 / 116830），
+             官方修复版本为 11.0.29（11.0.28 未发布） -->
+        <tomcat.version>11.0.29</tomcat.version>
+
         <!-- Lombok 版本仅供注解处理器路径使用；依赖本身的版本由 Spring Boot 父 POM 管理 -->
         <lombok.version>1.18.48</lombok.version>
     </properties>
