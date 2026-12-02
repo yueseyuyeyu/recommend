@@ -140,6 +140,18 @@
         </dependency>
         <!-- 说明：mockito-core / mockito-junit-jupiter 已由 spring-boot-starter-test 传递引入
              （含 JUnit 5 扩展），无需再显式声明，显式重复声明反而会与父 POM 管理的版本冲突 -->
+        <!-- 覆盖 Mockito 传递引入的 objenesis 3.3：
+             CVE-2026-116486（Mend 评级 4.5，标注 Insufficient Information，
+             未公布受影响范围与修复版本）。objenesis 只在测试期用于实例化对象，
+             不进入运行时；这里按「最近优先」显式声明当前最新 3.6，缩小暴露面。
+             不能通过 objenesis.version 属性覆盖——Mockito 的 BOM 不读取该属性。
+             若扫描器仍报同一 CVE，说明厂商尚未收录修复信息，应记录例外而非继续改版本。 -->
+        <dependency>
+            <groupId>org.objenesis</groupId>
+            <artifactId>objenesis</artifactId>
+            <version>3.6</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
