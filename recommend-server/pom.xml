@@ -22,14 +22,16 @@
         <java.version>17</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
+        <!-- 编译目标统一由 release 控制：它同时约束字节码版本与 JDK API，
+             不再重复声明 maven.compiler.source/target（三处配置同一个值属于冗余） -->
+        <maven.compiler.release>${java.version}</maven.compiler.release>
 
         <mybatis-plus.version>3.5.7</mybatis-plus.version>
         <jjwt.version>0.12.6</jjwt.version>
         <springdoc.version>2.5.0</springdoc.version>
+
+        <!-- Lombok 版本仅供注解处理器路径使用；依赖本身的版本由 Spring Boot 父 POM 管理 -->
         <lombok.version>1.18.32</lombok.version>
-        <h2.version>2.2.224</h2.version>
     </properties>
 
     <dependencies>
@@ -97,7 +99,6 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <version>${lombok.version}</version>
             <scope>provided</scope>
         </dependency>
 
@@ -107,15 +108,11 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>org.mockito</groupId>
-            <artifactId>mockito-core</artifactId>
-            <scope>test</scope>
-        </dependency>
+        <!-- 说明：mockito-core / mockito-junit-jupiter 已由 spring-boot-starter-test 传递引入
+             （含 JUnit 5 扩展），无需再显式声明，显式重复声明反而会与父 POM 管理的版本冲突 -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
-            <version>${h2.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -139,8 +136,8 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
-                    <source>17</source>
-                    <target>17</target>
+                    <!-- 编译目标由 properties 中的 maven.compiler.release 统一提供，
+                         此处不再重复声明 source/target/release -->
                     <encoding>UTF-8</encoding>
                     <annotationProcessorPaths>
                         <path>
