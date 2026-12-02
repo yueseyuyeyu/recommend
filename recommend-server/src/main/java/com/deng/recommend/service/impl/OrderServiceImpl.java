@@ -172,7 +172,7 @@ public class OrderServiceImpl implements OrderService {
             cartIds.add(cart.getId());
         }
 
-        cartMapper.deleteBatchIds(cartIds);
+        cartMapper.deleteByIds(cartIds);
         log.info("下单成功, userId={}, orderNo={}, totalAmount={}", userId, orderNo, totalAmount);
         return orderNo;
     }

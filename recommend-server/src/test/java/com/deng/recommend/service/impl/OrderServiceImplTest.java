@@ -162,7 +162,7 @@ class OrderServiceImplTest {
 
         assertThat(ex.getCode()).isEqualTo(ResultCode.STOCK_NOT_ENOUGH.getCode());
         verify(behaviorMapper, never()).insert(any(Behavior.class));
-        verify(cartMapper, never()).deleteBatchIds(any());
+        verify(cartMapper, never()).deleteByIds(any());
     }
 
     @Test
@@ -205,7 +205,7 @@ class OrderServiceImplTest {
         assertThat(behavior.getWeight()).isEqualTo(BehaviorType.PURCHASE.getWeight());
 
         ArgumentCaptor<Collection> cartIdsCaptor = ArgumentCaptor.forClass(Collection.class);
-        verify(cartMapper).deleteBatchIds(cartIdsCaptor.capture());
+        verify(cartMapper).deleteByIds(cartIdsCaptor.capture());
         assertThat(cartIdsCaptor.getValue()).containsExactly(500L);
 
         // 每行商品执行两次更新：扣库存 + 加销量
