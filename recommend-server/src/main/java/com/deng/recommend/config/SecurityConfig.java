@@ -3,7 +3,7 @@ package com.deng.recommend.config;
 import com.deng.recommend.common.Result;
 import com.deng.recommend.common.ResultCode;
 import com.deng.recommend.security.JwtAuthenticationFilter;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -34,6 +34,9 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final CorsConfigurationSource corsConfigurationSource;
+
+    /** Jackson 3 的入口是 JsonMapper（ObjectMapper 已上移为基类），线程安全可复用单例 */
+    private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 
     /**
      * 密码编码器：BCrypt 加盐哈希。
@@ -94,6 +97,6 @@ public class SecurityConfig {
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         Result<Void> result = Result.fail(resultCode);
-        response.getWriter().write(new ObjectMapper().writeValueAsString(result));
+        response.getWriter().write(JSON_MAPPER.writeValueAsString(result));
     }
 }

@@ -2,7 +2,8 @@ package com.deng.recommend.config;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.InitializingBean;
-import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
+// Spring Boot 4 将自动配置按技术域拆分为独立模块，DataSourceProperties 迁到 spring-boot-jdbc
+import org.springframework.boot.jdbc.autoconfigure.DataSourceProperties;
 import org.springframework.stereotype.Component;
 
 /**
