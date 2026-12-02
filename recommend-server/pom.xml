@@ -119,6 +119,17 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
+            <exclusions>
+                <!-- 传递链：spring-boot-starter-test → org.skyscreamer:jsonassert
+                     → com.vaadin.external.google:android-json。
+                     android-json 是 2013 年停止维护的库，存在「嵌套 JSON 无控递归」导致的
+                     DoS 漏洞（CVE-2026-110974，CVSS 5.3）。本项目测试未使用 JSONAssert，
+                     直接排除该实现；若将来需要 JSONAssert，请显式引入 org.json:json 作为替代。 -->
+                <exclusion>
+                    <groupId>com.vaadin.external.google</groupId>
+                    <artifactId>android-json</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <!-- Spring Boot 4 把 Web 层测试自动配置（AutoConfigureMockMvc）拆到了独立模块，
              starter-test 不再传递包含，需显式引入 -->
