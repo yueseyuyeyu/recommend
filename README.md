@@ -187,7 +187,7 @@ cd recommend-server
 │   │   ├── 03-概要设计说明书.md 架构、技术选型、推荐引擎设计
 │   │   ├── 04-详细设计说明书.md 类/方法/算法/接口/测试的施工图
 │   │   ├── 05-数据库设计说明书.md 表结构、索引、约束、数据初始化方案
-│   │   ├── 06-测试计划与报告.md 策略、141 个用例清单、缺陷回归、冒烟清单
+│   │   ├── 06-测试计划与报告.md 策略、152 个用例清单、缺陷回归、冒烟清单
 │   │   ├── 07-部署手册.md      环境变量、建库灌数、jar/Nginx 部署、FAQ
 │   │   ├── 08-用户手册.md      购物端与管理端操作说明、权限矩阵
 │   │   ├── 09-项目总结报告.md   目标达成、算法指标、踩坑复盘、后续规划
@@ -202,7 +202,7 @@ cd recommend-server
 │   └── src/
 │       ├── main/java/com/deng/recommend/   分层源码（entity/mapper/recommend/service/controller）
 │       ├── main/resources/application.yml  口令与密钥全部走环境变量
-│       └── test/java/                      算法与 Service 单元测试（141 个用例）
+│       └── test/java/                      算法与 Service 单元测试（152 个用例）
 │
 └── recommend-web/            前端（Vue 3 + Vite + Element Plus）
     ├── package.json
