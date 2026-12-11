@@ -68,3 +68,6 @@ Thumbs.db
 desktop.ini
 *.orig
 *.rej
+
+# ===== Office 打开文档时生成的临时锁文件 =====
+~$*
