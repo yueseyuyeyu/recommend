@@ -8,6 +8,7 @@ import com.deng.recommend.dto.RegisterRequest;
 import com.deng.recommend.entity.User;
 import com.deng.recommend.mapper.UserMapper;
 import com.deng.recommend.security.JwtTokenProvider;
+import com.deng.recommend.service.CaptchaService;
 import com.deng.recommend.vo.UserVO;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -38,6 +40,9 @@ class AuthServiceImplTest {
     @Mock
     private JwtTokenProvider jwtTokenProvider;
 
+    @Mock
+    private CaptchaService captchaService;
+
     private AuthServiceImpl authService;
 
     private LoginAttemptServiceImpl loginAttemptService;
@@ -47,7 +52,7 @@ class AuthServiceImplTest {
         // 用真实限流实现（阈值 5 次 / 窗口 10 分钟 / 锁定 10 分钟），
         // 这样限流逻辑本身也被覆盖，而不是靠 mock 假装通过
         loginAttemptService = new LoginAttemptServiceImpl(5, 600, 600);
-        authService = new AuthServiceImpl(userMapper, passwordEncoder, jwtTokenProvider, loginAttemptService);
+        authService = new AuthServiceImpl(userMapper, passwordEncoder, jwtTokenProvider, loginAttemptService, captchaService);
     }
 
     private static BusinessException catchBusinessException(ThrowingCallable callable) {
@@ -62,6 +67,8 @@ class AuthServiceImplTest {
         request.setPassword(password);
         request.setConfirmPassword(confirmPassword);
         request.setEmail("alice@example.com");
+        request.setCaptchaId("cap-1");
+        request.setCaptchaCode("AB34");
         return request;
     }
 
@@ -69,6 +76,8 @@ class AuthServiceImplTest {
         LoginRequest request = new LoginRequest();
         request.setUsername("alice");
         request.setPassword("secret123");
+        request.setCaptchaId("cap-1");
+        request.setCaptchaCode("AB34");
         return request;
     }
 
@@ -81,6 +90,32 @@ class AuthServiceImplTest {
         user.setRole(1);
         user.setStatus(status);
         return user;
+    }
+
+    @Test
+    void register_captchaInvalid_throwsCaptchaErrorBeforeTouchingDb() {
+        doThrow(new BusinessException(ResultCode.CAPTCHA_ERROR))
+                .when(captchaService).verify(any(), any());
+
+        BusinessException ex = catchBusinessException(
+                () -> authService.register(registerRequest("secret123", "secret123")));
+
+        assertThat(ex.getCode()).isEqualTo(ResultCode.CAPTCHA_ERROR.getCode());
+        // 验证码没过，任何用户表操作都不该发生
+        verifyNoInteractions(userMapper);
+    }
+
+    @Test
+    void login_captchaInvalid_throwsCaptchaErrorAndDoesNotCountAsPasswordFailure() {
+        doThrow(new BusinessException(ResultCode.CAPTCHA_ERROR))
+                .when(captchaService).verify(any(), any());
+
+        BusinessException ex = catchBusinessException(() -> authService.login(loginRequest(), "1.1.1.1"));
+
+        assertThat(ex.getCode()).isEqualTo(ResultCode.CAPTCHA_ERROR.getCode());
+        verifyNoInteractions(userMapper);
+        // 验证码输错不能计入密码失败，否则用户会被自己打错验证码锁死账号
+        assertThat(loginAttemptService.isBlocked("alice", "1.1.1.1")).isFalse();
     }
 
     @Test

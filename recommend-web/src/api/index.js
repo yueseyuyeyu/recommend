@@ -1,6 +1,8 @@
 import http from './http'
 
 /* ===== 认证 ===== */
+/** 获取图形验证码：返回 { captchaId, image, expireSeconds } */
+export const getCaptcha = () => http.get('/auth/captcha')
 export const login = (data) => http.post('/auth/login', data)
 export const register = (data) => http.post('/auth/register', data)
 /** 服务端注销：把当前令牌加入黑名单，使其立即失效 */

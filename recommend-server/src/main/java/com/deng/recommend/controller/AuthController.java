@@ -4,7 +4,9 @@ import com.deng.recommend.common.Result;
 import com.deng.recommend.dto.LoginRequest;
 import com.deng.recommend.dto.RegisterRequest;
 import com.deng.recommend.service.AuthService;
+import com.deng.recommend.service.CaptchaService;
 import com.deng.recommend.service.TokenBlacklistService;
+import com.deng.recommend.vo.CaptchaVO;
 import com.deng.recommend.vo.UserVO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -12,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -30,7 +33,21 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+    private final CaptchaService captchaService;
     private final TokenBlacklistService tokenBlacklistService;
+
+    /**
+     * 获取登录/注册用的图形验证码。
+     *
+     * <p>公开接口（{@code /api/auth/**} 在 SecurityConfig 中放行），
+     * 每次调用生成一张新图，旧图对应的 ID 在校验时会一次性失效。
+     *
+     * @return 验证码 ID、图片 data URI 与有效期
+     */
+    @GetMapping("/captcha")
+    public Result<CaptchaVO> captcha() {
+        return Result.success(captchaService.generate());
+    }
 
     /**
      * 用户注册。

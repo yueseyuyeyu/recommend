@@ -10,6 +10,7 @@ import com.deng.recommend.entity.enums.UserRole;
 import com.deng.recommend.mapper.UserMapper;
 import com.deng.recommend.security.JwtTokenProvider;
 import com.deng.recommend.service.AuthService;
+import com.deng.recommend.service.CaptchaService;
 import com.deng.recommend.service.LoginAttemptService;
 import com.deng.recommend.vo.UserVO;
 import lombok.RequiredArgsConstructor;
@@ -39,10 +40,14 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final LoginAttemptService loginAttemptService;
+    private final CaptchaService captchaService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public UserVO register(RegisterRequest request) {
+        // 人机校验放在最前面：注册无频率限制，没有验证码等于给脚本开放批量造号入口
+        captchaService.verify(request.getCaptchaId(), request.getCaptchaCode());
+
         if (!request.getPassword().equals(request.getConfirmPassword())) {
             throw new BusinessException(ResultCode.PASSWORD_MISMATCH);
         }
@@ -70,7 +75,11 @@ public class AuthServiceImpl implements AuthService {
     public UserVO login(LoginRequest request, String clientIp) {
         String ip = clientIp == null ? "-" : clientIp;
 
-        // 先看是否在锁定期内：被锁时连密码比对都不做，直接拒绝
+        // 先验人机校验，再看锁定状态：否则攻击者可以借「是否提示锁定」探测账号，
+        // 且验证码本身也提高了每次尝试的成本
+        captchaService.verify(request.getCaptchaId(), request.getCaptchaCode());
+
+        // 被锁时连密码比对都不做，直接拒绝
         if (loginAttemptService.isBlocked(request.getUsername(), ip)) {
             long seconds = loginAttemptService.remainingBlockSeconds(request.getUsername(), ip);
             throw new BusinessException(ResultCode.LOGIN_TOO_MANY_ATTEMPTS,

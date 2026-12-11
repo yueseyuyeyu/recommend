@@ -25,4 +25,12 @@ public class RegisterRequest {
 
     @Email(message = "邮箱格式不正确")
     private String email;
+
+    /** 验证码 ID，由 GET /api/auth/captcha 下发 */
+    @NotBlank(message = "请先获取验证码")
+    private String captchaId;
+
+    /** 用户输入的验证码字符，大小写不敏感 */
+    @NotBlank(message = "验证码不能为空")
+    private String captchaCode;
 }
