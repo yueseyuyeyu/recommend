@@ -846,13 +846,19 @@ async function handleDeleteCarousel(row) {
   }
 }
 
-async function handleCarouselStatusChange(row) {
+async function handleCarouselStatusChange(row, value) {
+  // 兜底：值不是 0/1 时不写库。历史 bug 就是列表缺 status 字段，
+  // 开关按 inactive-value 归一成 0 并触发 change，静默把全部轮播关停。
+  if (value !== 0 && value !== 1) {
+    loadCarousels()
+    return
+  }
   try {
-    await updateCarouselStatus(row.id, row.status)
-    ElMessage.success(row.status === 1 ? '已启用' : '已停用')
+    await updateCarouselStatus(row.id, value)
+    ElMessage.success(value === 1 ? '已启用' : '已停用')
   } catch {
-    // 失败回滚显示
-    row.status = row.status === 1 ? 0 : 1
+    // 失败以服务端为准重载，避免本地开关状态与服务端漂移
+    loadCarousels()
   }
 }
 
@@ -1304,7 +1310,7 @@ onMounted(() => {
                   v-model="row.status"
                   :active-value="1"
                   :inactive-value="0"
-                  @change="handleCarouselStatusChange(row)"
+                  @change="(val) => handleCarouselStatusChange(row, val)"
                 />
               </template>
             </el-table-column>
