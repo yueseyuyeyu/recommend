@@ -103,7 +103,7 @@ RecommendStrategy (策略接口)
 | 数据库表结构（15 张表 + 30 余个索引，V2–V14 增量迁移）              | ✅ 完成   |
 | 工程骨架与构建环境（JDK 17 + Maven Wrapper）                   | ✅ 完成   |
 | 后端编码（entity → mapper → 推荐引擎 → service → controller） | ✅ 完成   |
-| 算法与 Service 单元测试（后端 152 个用例）                       | ✅ 完成   |
+| 算法与 Service 单元测试（后端 154 个用例）                       | ✅ 完成   |
 | 前端测试（Vitest 17 个用例）                                 | ✅ 完成   |
 | 演示数据生成（纯 SQL `seed.sql` + Java 生成器双方案）             | ✅ 完成   |
 | 前端 Vue 3 界面（11 个视图：首页/列表/详情/购物车/收藏/订单/支付/个人中心/后台等） | ✅ 完成   |
@@ -187,7 +187,7 @@ cd recommend-server
 │   │   ├── 03-概要设计说明书.md 架构、技术选型、推荐引擎设计
 │   │   ├── 04-详细设计说明书.md 类/方法/算法/接口/测试的施工图
 │   │   ├── 05-数据库设计说明书.md 表结构、索引、约束、数据初始化方案
-│   │   ├── 06-测试计划与报告.md 策略、152 个用例清单、缺陷回归、冒烟清单
+│   │   ├── 06-测试计划与报告.md 策略、154 个用例清单、缺陷回归、冒烟清单
 │   │   ├── 07-部署手册.md      环境变量、建库灌数、jar/Nginx 部署、FAQ
 │   │   ├── 08-用户手册.md      购物端与管理端操作说明、权限矩阵
 │   │   ├── 09-项目总结报告.md   目标达成、算法指标、踩坑复盘、后续规划
@@ -202,7 +202,7 @@ cd recommend-server
 │   └── src/
 │       ├── main/java/com/deng/recommend/   分层源码（entity/mapper/recommend/service/controller）
 │       ├── main/resources/application.yml  口令与密钥全部走环境变量
-│       └── test/java/                      算法与 Service 单元测试（152 个用例）
+│       └── test/java/                      算法与 Service 单元测试（154 个用例）
 │
 └── recommend-web/            前端（Vue 3 + Vite + Element Plus）
     ├── package.json
