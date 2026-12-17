@@ -47,7 +47,9 @@ export const getSimilarRecommend = (productId, topN = 10) =>
 export const getHybridRecommend = (itemId, topN = 10) =>
   http.get('/recommend/hybrid', { params: { itemId, topN } })
 export const evaluateRecommend = (topN = 10) =>
-  http.get('/recommend/evaluate', { params: { topN } })
+  // 离线评测要扫全量行为并为每个用户算邻居，数据扩到几十万条后耗时可达数十秒，
+  // 不能用全局 10s 超时，否则后台「重新评测」必然报超时。
+  http.get('/recommend/evaluate', { params: { topN }, timeout: 180000 })
 
 /**
  * 首页推荐流，游标分页，供无限滚动使用。

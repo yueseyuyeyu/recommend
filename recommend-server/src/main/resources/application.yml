@@ -50,7 +50,7 @@ recommend:
   hot-days: 30
   enable-cache: true
   cache-ttl-seconds: 1800
-  max-behavior-rows: 200000
+  max-behavior-rows: 500000
 
 security:
   jwt:
